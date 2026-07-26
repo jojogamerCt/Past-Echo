@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "pastecho",
+  "version": "${version}",
+  "name": "Past Echo",
+  "description": "Record your actions, then cooperate with an echo of your past.",
+  "authors": ["Giuseppe Privitera"],
+  "license": "MIT",
+  "icon": "assets/pastecho/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.giuseppeprivitera.pastecho.PastEcho"],
+    "client": ["com.giuseppeprivitera.pastecho.client.PastEchoClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": ">=0.155.2"
+  }
+}

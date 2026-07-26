@@ -1,0 +1,6 @@
+{
+  "parent": "pastecho:an_echo_begins",
+  "display": {"icon": {"id": "minecraft:amethyst_shard"}, "title": {"translate": "advancement.pastecho.replay.title"}, "description": {"translate": "advancement.pastecho.replay.description"}, "frame": "goal", "show_toast": true, "announce_to_chat": false, "hidden": false},
+  "criteria": {"impossible": {"trigger": "minecraft:impossible"}},
+  "requirements": [["impossible"]]
+}

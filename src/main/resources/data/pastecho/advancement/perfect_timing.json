@@ -1,0 +1,1 @@
+{"parent":"pastecho:two_places_at_once","display":{"icon":{"id":"minecraft:oak_door"},"title":{"translate":"advancement.pastecho.timing.title"},"description":{"translate":"advancement.pastecho.timing.description"},"frame":"goal","show_toast":true,"announce_to_chat":true,"hidden":false},"criteria":{"impossible":{"trigger":"minecraft:impossible"}},"requirements":[["impossible"]]}
