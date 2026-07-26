@@ -2,8 +2,6 @@
 
 Past Echo is a focused Fabric mod for Minecraft Java Edition 26.1.2. Record up to ten seconds of movement, then summon a translucent replay while you act elsewhere. The server owns every frame, cooldown, and replayed interaction.
 
-> Promotional media placeholder: add manually captured gameplay GIFs and screenshots here before publishing. No AI-generated avatar or gallery imagery is included or recommended.
-
 ## Features
 
 - Server-authoritative movement, rotation, pose, sprint, swim, swing, and item-use capture.
@@ -46,7 +44,7 @@ Use JDK 25 and run `./gradlew clean build` (or `gradlew.bat clean build` on Wind
 
 ## ModJam 2026
 
-Built for the “Echoes of the Past” theme around one polished mechanic: cooperating with your own recorded past.
+Built for the â€œEchoes of the Pastâ€ theme around one polished mechanic: cooperating with your own recorded past.
 
 ## CurseForge release checklist
 
@@ -58,4 +56,4 @@ Built for the “Echoes of the Past” theme around one polished mechanic: cooperati
 
 ## License
 
-MIT © 2026 Giuseppe Privitera.
+MIT Â© 2026 Giuseppe Privitera.
