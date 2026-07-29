@@ -1,19 +1,43 @@
 package com.giuseppeprivitera.pastecho.interaction;
 
 import com.giuseppeprivitera.pastecho.config.ConfigManager;
+import com.giuseppeprivitera.pastecho.echo.EchoEntity;
 import com.giuseppeprivitera.pastecho.recording.RecordedAction;
 import com.giuseppeprivitera.pastecho.recording.RecordedActionType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.*;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class InteractionReplayer {
     private InteractionReplayer(){}
-    public static boolean replay(ServerLevel level,RecordedAction action,double echoX,double echoY,double echoZ){
-        if(level.dimension()!=action.dimension()||!level.hasChunk(action.position().getX() >> 4, action.position().getZ() >> 4))return false;
-        if(action.position().distToCenterSqr(echoX,echoY,echoZ)>16.0)return false;
+    public static boolean replay(ServerLevel level,RecordedAction action,EchoEntity echo,ServerPlayer owner){
+        if(level.dimension()!=action.dimension())return false;
+        if(action.hand()!=null){
+            echo.setItemSlot(action.hand()==net.minecraft.world.InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND,action.item().copy());
+            echo.swing(action.hand());
+        }
+        if(action.type()==RecordedActionType.USE_ITEM)return true;
+        if(action.type()==RecordedActionType.ATTACK_ENTITY){
+            var target=level.getEntity(action.targetEntity());
+            if(!(target instanceof LivingEntity living)||!living.isAlive()||target.distanceToSqr(echo)>16.0)return false;
+            float damage=(float)owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            return living.hurtServer(level,level.damageSources().playerAttack(owner),Math.max(1.0f,damage));
+        }
+        if(action.position()==null||!level.hasChunk(action.position().getX()>>4,action.position().getZ()>>4)||action.position().distToCenterSqr(echo.position())>16.0)return false;
+        if(action.type()==RecordedActionType.BREAK_BLOCK){
+            BlockState state=level.getBlockState(action.position());
+            if(!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(action.expectedBlock()))return false;
+            return level.destroyBlock(action.position(),true,echo);
+        }
+        if(action.type()==RecordedActionType.PLACE_BLOCK){
+            if(action.placedState()==null||!level.getBlockState(action.position()).canBeReplaced())return false;
+            return level.setBlock(action.position(),action.placedState(),Block.UPDATE_ALL);
+        }
         BlockState state=level.getBlockState(action.position());
         if(!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(action.expectedBlock()))return false;
         var cfg=ConfigManager.get();

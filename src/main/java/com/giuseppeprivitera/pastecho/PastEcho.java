@@ -7,7 +7,10 @@ import com.giuseppeprivitera.pastecho.recording.RecordingManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,8 +26,11 @@ public final class PastEcho implements ModInitializer {
         ConfigManager.load();PastEchoEntities.initialize();
         ServerTickEvents.END_SERVER_TICK.register(RecordingManager::tick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->RecordingManager.cleanup(handler.getPlayer()));
-        UseBlockCallback.EVENT.register((player,level,hand,hit)->{if(!level.isClientSide()&&player instanceof ServerPlayer serverPlayer)RecordingManager.recordInteraction(serverPlayer,hit);return InteractionResult.PASS;});
+        UseBlockCallback.EVENT.register((player,level,hand,hit)->{if(!level.isClientSide()&&player instanceof ServerPlayer serverPlayer)RecordingManager.recordInteraction(serverPlayer,hand,hit);return InteractionResult.PASS;});
+        PlayerBlockBreakEvents.AFTER.register((level,player,pos,state,blockEntity)->{if(player instanceof ServerPlayer serverPlayer)RecordingManager.recordBlockBreak(serverPlayer,pos,state);});
+        AttackEntityCallback.EVENT.register((player,level,hand,entity,hit)->{if(!level.isClientSide()&&player instanceof ServerPlayer serverPlayer)RecordingManager.recordAttack(serverPlayer,hand,entity);return InteractionResult.PASS;});
+        UseItemCallback.EVENT.register((player,level,hand)->{if(!level.isClientSide()&&player instanceof ServerPlayer serverPlayer)RecordingManager.recordItemUse(serverPlayer,hand);return InteractionResult.PASS;});
         CommandRegistrationCallback.EVENT.register((dispatcher,registryAccess,environment)->PastEchoCommands.register(dispatcher));
-        LOGGER.info("Past Echo 1.0.0 initialized");
+        LOGGER.info("Past Echo 1.0.1 initialized");
     }
 }

@@ -7,6 +7,7 @@
   "entity.pastecho.echo.name": "Eco di %s",
   "hud.pastecho.recording": "REC  %ss",
   "hud.pastecho.ready": "ECO PRONTA",
+  "hud.pastecho.cooldown": "RICARICA  %ss",
   "hud.pastecho.replaying": "ECO ATTIVA",
   "message.pastecho.rate_limited": "Past Echo: rallenta.",
   "message.pastecho.invalid_state": "Azione non disponibile in questo momento.",

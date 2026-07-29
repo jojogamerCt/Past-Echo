@@ -7,6 +7,7 @@
   "entity.pastecho.echo.name": "Echo of %s",
   "hud.pastecho.recording": "REC  %ss",
   "hud.pastecho.ready": "ECHO READY",
+  "hud.pastecho.cooldown": "COOLDOWN  %ss",
   "hud.pastecho.replaying": "ECHO ACTIVE",
   "message.pastecho.rate_limited": "Past Echo: slow down.",
   "message.pastecho.invalid_state": "That action is unavailable right now.",

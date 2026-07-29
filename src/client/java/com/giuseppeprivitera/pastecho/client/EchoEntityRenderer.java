@@ -1,6 +1,7 @@
 package com.giuseppeprivitera.pastecho.client;
 
 import com.giuseppeprivitera.pastecho.echo.EchoEntity;
+import com.giuseppeprivitera.pastecho.config.ConfigManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -22,7 +23,7 @@ public final class EchoEntityRenderer extends LivingEntityRenderer<EchoEntity,Av
         state.skin=skin;state.showHat=state.showJacket=state.showLeftPants=state.showRightPants=state.showLeftSleeve=state.showRightSleeve=true;state.isCrouching=entity.isCrouching();state.isVisuallySwimming=entity.isVisuallySwimming();state.isFallFlying=entity.isFallFlying();
     }
     @Override public Identifier getTextureLocation(AvatarRenderState state){return state.skin==null?DefaultPlayerSkin.getDefaultTexture():state.skin.body().texturePath();}
-    @Override protected int getModelTint(AvatarRenderState state){return 0x735CB8E8;}
+    @Override protected int getModelTint(AvatarRenderState state){int alpha=Math.round(ConfigManager.get().echoOpacity*255.0f);return (alpha<<24)|0xA8E8EA;}
     @Override protected RenderType getRenderType(AvatarRenderState state,boolean bodyVisible,boolean translucent,boolean glowing){return RenderTypes.entityTranslucent(getTextureLocation(state));}
     @Override protected boolean shouldShowName(EchoEntity entity,double distance){return entity.isCustomNameVisible();}
 }
