@@ -19,23 +19,23 @@ public final class InteractionReplayer {
         if(level.dimension()!=action.dimension())return false;
         if(action.hand()!=null){
             echo.setItemSlot(action.hand()==net.minecraft.world.InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND,action.item().copy());
-            echo.swing(action.hand());
+            echo.swing(action.hand(),true);
         }
-        if(action.type()==RecordedActionType.USE_ITEM)return true;
+        if(action.type()==RecordedActionType.USE_ITEM||action.type()==RecordedActionType.SWING_ONLY)return true;
         if(action.type()==RecordedActionType.ATTACK_ENTITY){
             var target=level.getEntity(action.targetEntity());
-            if(!(target instanceof LivingEntity living)||!living.isAlive()||target.distanceToSqr(echo)>16.0)return false;
+            if(!(target instanceof LivingEntity living)||!living.isAlive()||target.distanceToSqr(echo)>36.0)return false;
             float damage=(float)owner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
             return living.hurtServer(level,level.damageSources().playerAttack(owner),Math.max(1.0f,damage));
         }
-        if(action.position()==null||!level.hasChunk(action.position().getX()>>4,action.position().getZ()>>4)||action.position().distToCenterSqr(echo.position())>16.0)return false;
+        if(action.position()==null||!level.hasChunk(action.position().getX()>>4,action.position().getZ()>>4)||action.position().distToCenterSqr(echo.position())>36.0)return false;
         if(action.type()==RecordedActionType.BREAK_BLOCK){
             BlockState state=level.getBlockState(action.position());
             if(!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(action.expectedBlock()))return false;
             return level.destroyBlock(action.position(),true,echo);
         }
         if(action.type()==RecordedActionType.PLACE_BLOCK){
-            if(action.placedState()==null||!level.getBlockState(action.position()).canBeReplaced())return false;
+            if(action.placedState()==null||!echo.hasRecordedItem(action.item())||!level.getBlockState(action.position()).canBeReplaced())return false;
             return level.setBlock(action.position(),action.placedState(),Block.UPDATE_ALL);
         }
         BlockState state=level.getBlockState(action.position());

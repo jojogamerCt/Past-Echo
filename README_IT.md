@@ -1,17 +1,18 @@
-# Past Echo ó Italiano
+Ôªø# Past Echo ‚Äî Italiano
 
 Past Echo per Minecraft Java Edition 26.1.2 registra fino a dieci secondi di movimento e azioni, poi evoca un'eco trasparente che ripete il passato mentre il giocatore continua ad agire.
 
-## Novit‡ della versione 1.0.1
+## Novit√† della versione 1.0.1
 
 - La skin del proprietario viene colorata come un fantasma in tempo reale con un livello trasparente compatibile con gli shader. La texture originale non viene modificata.
 - Le particelle blu dell'eco sono state rimosse.
-- L'eco conserva gli oggetti registrati nella mano principale e secondaria, incluse le animazioni delle due braccia.
-- PuÚ ripetere il piazzamento e la distruzione dei blocchi vanilla e attaccare l'entit‡ registrata quando Ë ancora viva e vicina.
+- L'eco riceve una copia completa dell'inventario per ogni fotogramma registrato: barra rapida e slot selezionato, armatura, mano principale e secondaria. Gli oggetti attuali del giocatore non sono necessari durante la riproduzione.
+- Le animazioni della mano principale e secondaria vengono sincronizzate per clic sinistro, attacchi, distruzione, interazioni con clic destro, uso degli oggetti e piazzamento.
+- Pu√≤ ripetere il piazzamento e la distruzione dei blocchi vanilla e attaccare l'entit√† registrata quando √® ancora viva e vicina.
 - Tutti gli oggetti vanilla vengono mostrati e animati nella mano corretta durante l'uso registrato.
 - L'HUD in alto a sinistra mostra ora la ricarica di 12 secondi e torna correttamente su `ECO PRONTA` al termine.
 
-Le azioni che modificano il mondo sono convalidate dal server: devono avvenire nella dimensione registrata, in un chunk gi‡ caricato e entro quattro blocchi dall'eco. I blocchi distrutti vengono inoltre verificati per identit‡. Le copie degli oggetti restano solo nella registrazione e non consumano l'inventario attuale del giocatore.
+Le azioni che modificano il mondo sono convalidate dal server: devono avvenire nella dimensione registrata, in un chunk gi√† caricato e entro sei blocchi dall'eco. I blocchi distrutti vengono inoltre verificati per identit√†. Le copie degli oggetti restano solo nella registrazione e non consumano l'inventario attuale del giocatore.
 
 ## Comandi e tasti
 

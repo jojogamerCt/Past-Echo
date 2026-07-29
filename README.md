@@ -6,7 +6,8 @@ Past Echo is a focused Fabric mod for Minecraft Java Edition 26.1.2. Record up t
 
 - Server-authoritative movement, rotation, pose, sprint, swim, fall-flight, and action capture.
 - The owner's live skin is ghost-colored at render time through a shader-compatible translucent layer; the source skin texture remains untouched.
-- Main-hand and offhand item snapshots follow the recording, including arm swings and visible use playback for every vanilla item.
+- A complete inventory snapshot follows every recorded frame, including hotbar selection, armor inventory, main hand, and offhand. The echo equips the exact recorded items before replaying each action.
+- Main-hand and offhand swings are broadcast for recorded left clicks, attacks, block breaking, right-click interactions, item use, and placement.
 - Vanilla blocks can be placed or destroyed by the echo, and recorded attacks can damage the same entity if it remains alive and in range.
 - Buttons, levers, wooden doors, trapdoors, and fence gates replay with block identity, range, dimension, loaded-chunk, and once-only timeline checks.
 - Physical entity bounding box for compatible pressure plates and tripwire.
@@ -39,7 +40,7 @@ Administrators: `/pastecho cooldown reset <player>`, `config reload`, `debug on|
 
 ## Multiplayer and safety
 
-Clients issue normal command requests while coordinates and timelines are sampled on the server. World-changing actions only run in the recorded dimension, inside an already loaded chunk, and within four blocks of the echo. Break replay verifies the recorded block identity; attack replay requires the original target to remain alive and nearby. The echo cannot receive damage, collect or drop items, enter portals, persist, push entities, open containers, or load chunks. Recordings and copied item stacks are session-only and do not consume the owner's current inventory during replay.
+Clients issue normal command requests while coordinates and timelines are sampled on the server. World-changing actions only run in the recorded dimension, inside an already loaded chunk, and within six blocks of the echo. Break replay verifies the recorded block identity; attack replay requires the original target to remain alive and nearby. The echo cannot receive damage, collect or drop items, enter portals, persist, push entities, open containers, or load chunks. Recordings and copied item stacks are session-only and do not consume the owner's current inventory during replay.
 
 ## Development
 
@@ -47,7 +48,7 @@ Use JDK 25 or newer and run `./gradlew clean build` (or `gradlew.bat clean build
 
 ## ModJam 2026
 
-Built for the â€œEchoes of the Pastâ€ theme around one polished mechanic: cooperating with your own recorded past.
+Built for the “Echoes of the Past” theme around one polished mechanic: cooperating with your own recorded past.
 
 ## CurseForge release checklist
 
