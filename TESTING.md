@@ -2,8 +2,10 @@
 
 ## Automated
 
+0. Run `gradlew.bat runClientGameTest`: it records and replays real actions in a survival world and checks the result.
+
 1. Install JDK 25 and run `gradlew.bat clean test`.
-2. Run `gradlew.bat clean build`; confirm `build/libs/past-echo-1.0.0.jar`.
+2. Run `gradlew.bat clean build`; confirm `build/libs/past-echo-1.1.0.jar`.
 3. Run `gradlew.bat runServer`, accept the EULA in the generated run directory only for local testing, and restart.
 4. Run `gradlew.bat runClient` and inspect `run/logs/latest.log` for loader or resource errors.
 

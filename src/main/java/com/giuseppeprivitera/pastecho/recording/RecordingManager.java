@@ -25,6 +25,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.player.Inventory;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.giuseppeprivitera.pastecho.network.EchoStatePayload;
 
 public final class RecordingManager {
     private static final Map<UUID,PlayerRecordingState> STATES=new HashMap<>();
@@ -62,10 +66,17 @@ public final class RecordingManager {
                 if(player.level().dimension()!=s.dimension()){s.clear();message(player,"dimension_changed");continue;}
                 if(player.position().distanceToSqr(s.origin())>ConfigManager.get().maxRecordingDistance*ConfigManager.get().maxRecordingDistance){s.clear();message(player,"too_far");continue;}
                 var v=player.getDeltaMovement();InteractionHand active=player.isUsingItem()?player.getUsedItemHand():InteractionHand.MAIN_HAND;
-                RecordedFrame frame=new RecordedFrame(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot(),player.getYHeadRot(),v.x,v.y,v.z,player.onGround(),player.isCrouching(),player.isSprinting(),player.isSwimming(),player.isFallFlying(),player.isJumping(),active,player.getInventory().getSelectedSlot(),player.swinging,player.isUsingItem(),player.getMainHandItem().copy(),player.getOffhandItem().copy(),copyInventory(player),player.getPose(),player.level().dimension());
+                RecordedFrame frame=new RecordedFrame(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot(),player.getYHeadRot(),v.x,v.y,v.z,player.onGround(),player.isCrouching(),player.isSprinting(),player.isSwimming(),player.isFallFlying(),player.isJumping(),active,player.getInventory().getSelectedSlot(),player.isSwinging(),player.isUsingItem(),player.getMainHandItem().copy(),player.getOffhandItem().copy(),copyInventory(player),player.getPose(),player.level().dimension());
                 if(!s.timeline().addFrame(frame,maxFrames))stop(player);
             }else if(s.state()==EchoState.REPLAYING)tickReplay(player,s);
         }
+        for(ServerPlayer player:server.getPlayerList().getPlayers())sync(player,maxFrames);
+    }
+    /** The HUD only shows what the server says, so refused requests never leave a wrong status on screen. */
+    private static void sync(ServerPlayer player,int maxFrames){
+        PlayerRecordingState s=state(player);if(!s.needsSync()||!ServerPlayNetworking.canSend(player,EchoStatePayload.TYPE))return;
+        int ticks=switch(s.state()){case RECORDING->maxFrames;case REPLAYING->s.timeline().durationTicks()-s.replayTick();case COOLDOWN->s.cooldownTicksLeft(player.level().getGameTime());default->0;};
+        ServerPlayNetworking.send(player,new EchoStatePayload(s.state(),ticks));
     }
     private static List<net.minecraft.world.item.ItemStack> copyInventory(ServerPlayer player){List<net.minecraft.world.item.ItemStack> copy=new ArrayList<>();for(int i=0;i<player.getInventory().getContainerSize();i++)copy.add(player.getInventory().getItem(i).copy());copy.add(player.getOffhandItem().copy());return copy;}
     private static int actionTick(PlayerRecordingState state){return Math.max(0,state.timeline().durationTicks()-1);}
@@ -81,10 +92,14 @@ public final class RecordingManager {
         EchoEntity echo=s.echo();RecordedTimeline timeline=s.timeline();int tick=s.advanceReplay();
         if(echo==null||echo.isRemoved()||timeline==null||owner.level().dimension()!=timeline.dimension()||tick>=timeline.durationTicks()){finish(owner,s);return;}
         RecordedFrame frame=timeline.frames().get(tick);boolean startSwing=tick==0||!timeline.frames().get(tick-1).swinging();apply(echo,frame,startSwing);
-        for(RecordedAction action:timeline.actions())if(action.tick()==tick&&owner.level() instanceof ServerLevel level){boolean activated=InteractionReplayer.replay(level,action,echo,owner);if(activated&&action.position()!=null&&owner.position().distanceToSqr(action.position().getCenter())>=64)grant(owner,"two_places_at_once","impossible");if(activated&&action.type()==RecordedActionType.DOOR&&owner.position().distanceToSqr(action.position().getCenter())<=4)grant(owner,"perfect_timing","impossible");}
+        for(RecordedAction action:timeline.actions())if(action.tick()==tick&&owner.level() instanceof ServerLevel level){boolean activated=InteractionReplayer.replay(level,action,echo,owner);if(activated&&action.position()!=null&&owner.position().distanceToSqr(Vec3.atCenterOf(action.position()))>=64)grant(owner,"two_places_at_once","impossible");if(activated&&action.type()==RecordedActionType.DOOR&&owner.position().distanceToSqr(Vec3.atCenterOf(action.position()))<=4)grant(owner,"perfect_timing","impossible");}
     }
     private static void finish(ServerPlayer owner,PlayerRecordingState s){EchoEntity echo=s.echo();if(echo!=null&&!echo.isRemoved()){echo.discard();}s.finishReplay(owner.level().getGameTime(),ConfigManager.get().replayCooldownSeconds*20);message(owner,"replay_finished");}
-    private static void apply(EchoEntity echo,RecordedFrame f,boolean startSwing){echo.setPos(f.x(),f.y(),f.z());echo.setYRot(f.yaw());echo.setXRot(f.pitch());echo.setYHeadRot(f.headYaw());echo.setYBodyRot(f.yaw());echo.setDeltaMovement(f.velocity());echo.setShiftKeyDown(f.crouching());echo.setSprinting(f.sprinting());echo.setSwimming(f.swimming());echo.setPose(f.pose());echo.setRecordedInventory(f.inventory());echo.setItemSlot(EquipmentSlot.MAINHAND,f.mainHandItem().copy());echo.setItemSlot(EquipmentSlot.OFFHAND,f.offHandItem().copy());if(f.swinging()&&startSwing)echo.swing(f.activeHand(),true);}
+    private static void apply(EchoEntity echo,RecordedFrame f,boolean startSwing){echo.setPos(f.x(),f.y(),f.z());echo.setYRot(f.yaw());echo.setXRot(f.pitch());echo.setYHeadRot(f.headYaw());echo.setYBodyRot(f.yaw());echo.setDeltaMovement(f.velocity());echo.setShiftKeyDown(f.crouching());echo.setSprinting(f.sprinting());echo.setSwimming(f.swimming());echo.setPose(f.pose());echo.setRecordedInventory(f.inventory());equip(echo,EquipmentSlot.MAINHAND,f.mainHandItem());equip(echo,EquipmentSlot.OFFHAND,f.offHandItem());
+        Inventory.EQUIPMENT_SLOT_MAPPING.forEach((index,slot)->{if(slot.getType()==EquipmentSlot.Type.HUMANOID_ARMOR&&index<f.inventory().size())equip(echo,slot,f.inventory().get(index));});
+        if(f.swinging()&&startSwing)swing(echo,f.activeHand());}
+    public static void equip(EchoEntity echo,EquipmentSlot slot,net.minecraft.world.item.ItemStack item){if(!net.minecraft.world.item.ItemStack.matches(echo.getItemBySlot(slot),item))echo.setItemSlot(slot,item.copy());}
+    public static void swing(EchoEntity echo,InteractionHand hand){echo.swing(hand,echo.getItemInHand(hand).getAttackAnimation(),true);}
     public static void recordInteraction(ServerPlayer player,InteractionHand hand,BlockHitResult hit){
         PlayerRecordingState s=state(player);if(s.state()!=EchoState.RECORDING||s.timeline()==null)return;BlockState blockState=player.level().getBlockState(hit.getBlockPos());RecordedActionType type=null;
         if(blockState.getBlock() instanceof ButtonBlock)type=RecordedActionType.BUTTON;else if(blockState.getBlock() instanceof LeverBlock)type=RecordedActionType.LEVER;else if(blockState.getBlock() instanceof DoorBlock)type=RecordedActionType.DOOR;else if(blockState.getBlock() instanceof TrapDoorBlock)type=RecordedActionType.TRAPDOOR;else if(blockState.getBlock() instanceof FenceGateBlock)type=RecordedActionType.FENCE_GATE;

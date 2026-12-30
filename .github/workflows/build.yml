@@ -19,5 +19,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: past-echo-jar
-          path: build/libs/past-echo-1.0.0.jar
+          path: build/libs/past-echo-*.jar
           if-no-files-found: error

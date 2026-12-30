@@ -1,6 +1,6 @@
-﻿# Past Echo
+# Past Echo
 
-Past Echo is a focused Fabric mod for Minecraft Java Edition 26.1.2. Record up to ten seconds of movement and actions, then summon a translucent replay while you act elsewhere. The server owns every frame, cooldown, and replayed world interaction.
+Past Echo is a focused Fabric mod for Minecraft Java Edition 26.3. Record up to ten seconds of movement and actions, then summon a translucent replay while you act elsewhere. The server owns every frame, cooldown, and replayed world interaction.
 
 ## Features
 
@@ -8,7 +8,7 @@ Past Echo is a focused Fabric mod for Minecraft Java Edition 26.1.2. Record up t
 - The owner's live skin is ghost-colored at render time through a shader-compatible translucent layer; the source skin texture remains untouched.
 - A complete inventory snapshot follows every recorded frame, including hotbar selection, armor inventory, main hand, and offhand. The echo equips the exact recorded items before replaying each action.
 - Main-hand and offhand swings are broadcast for recorded left clicks, attacks, block breaking, right-click interactions, item use, and placement.
-- Vanilla blocks can be placed or destroyed by the echo, and recorded attacks can damage the same entity if it remains alive and in range.
+- Vanilla blocks can be placed or destroyed by the echo. In survival, placed blocks are taken from the owner's inventory, mined blocks drop only what the recorded tool would drop, and recorded attacks can damage the same entity if it remains alive and in range.
 - Buttons, levers, wooden doors, trapdoors, and fence gates replay with block identity, range, dimension, loaded-chunk, and once-only timeline checks.
 - Physical entity bounding box for compatible pressure plates and tripwire.
 - One non-persistent, invulnerable, non-looting echo per player, with no blue trail particles.
@@ -27,11 +27,11 @@ All controls are remappable in Options > Controls > Past Echo.
 
 ## Requirements and installation
 
-Install Minecraft 26.1.2, Fabric Loader 0.19.3 or newer, Fabric API 0.155.2+26.1.2 or newer on the same 26.1 patch line, and Java 25. Copy the Past Echo JAR and Fabric API to `mods` on both client and server.
+Install Minecraft 26.3, Fabric Loader 0.19.5 or newer, Fabric API 0.162.0+26.3 or newer, and Java 25. Copy the Past Echo JAR and Fabric API to `mods` on both client and server.
 
 ## Configuration
 
-The server creates `config/pastecho.json`. It documents recording duration/distance, cooldown, supported redstone interaction families, owner name, opacity, reduced effects, and debug logging. `/pastecho config reload` reloads validated values; malformed JSON is backed up before defaults are restored.
+The server creates `config/pastecho.json`. It documents recording duration/distance, cooldown, supported redstone interaction families, whether placed blocks are paid for, owner name, opacity, reduced effects, and debug logging. `/pastecho config reload` reloads validated values; malformed JSON is backed up before defaults are restored.
 
 ## Commands
 
@@ -40,7 +40,7 @@ Administrators: `/pastecho cooldown reset <player>`, `config reload`, `debug on|
 
 ## Multiplayer and safety
 
-Clients issue normal command requests while coordinates and timelines are sampled on the server. World-changing actions only run in the recorded dimension, inside an already loaded chunk, and within six blocks of the echo. Break replay verifies the recorded block identity; attack replay requires the original target to remain alive and nearby. The echo cannot receive damage, collect or drop items, enter portals, persist, push entities, open containers, or load chunks. Recordings and copied item stacks are session-only and do not consume the owner's current inventory during replay.
+Clients issue normal command requests while coordinates and timelines are sampled on the server. World-changing actions only run in the recorded dimension, inside an already loaded chunk, and within six blocks of the echo. Break replay verifies the recorded block identity; attack replay requires the original target to remain alive and nearby. The echo cannot receive damage, collect or drop items, enter portals, persist, push entities, open containers, or load chunks. Adventure mode, spectator mode and spawn protection limit the echo like its owner. Recordings and copied item stacks are session-only. Set `echoConsumesItems` to `false` to let echoes place blocks for free (this allows duplicating blocks in survival).
 
 ## Development
 

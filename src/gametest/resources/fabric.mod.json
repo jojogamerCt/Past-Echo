@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "pastecho-test",
+  "version": "1.0.0",
+  "name": "Past Echo tests",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["com.giuseppeprivitera.pastecho.test.EchoReplayTest"] }
+}

@@ -1,4 +1,17 @@
-﻿# Changelog
+# Changelog
+
+## 1.1.0 - 2026-12-30
+
+- Updated to Minecraft 26.3 (Fabric).
+- The echo is now really drawn as a translucent ghost with its owner's skin; slim skins use the slim model.
+- Held items, armor and arm swings are now visible on the echo.
+- Fixed block duplication: in survival, blocks placed by an echo are taken from your inventory. Without the item, the echo skips that placement. Server owners can turn this off with `echoConsumesItems`.
+- Mined blocks drop what the recorded tool would drop. Echoes respect adventure mode, spawn protection and unbreakable blocks.
+- Levers and buttons pulled by an echo now power the block they are attached to, with the right button timing and sounds.
+- Iron doors and iron trapdoors stay closed, as they do for players.
+- Doors, beds and tall plants are placed whole, and never overwrite an occupied block.
+- The HUD now follows the server: it no longer shows a recording or a replay that was refused, and follows custom durations.
+- Fixed broken accented letters in the Italian translation.
 
 ## 1.0.1 - 2026-07-29
 

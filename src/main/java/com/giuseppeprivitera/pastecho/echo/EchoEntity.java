@@ -20,7 +20,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class EchoEntity extends Avatar {
     private static final EntityDataAccessor<String> OWNER=SynchedEntityData.defineId(EchoEntity.class,EntityDataSerializers.STRING);
     private final List<ItemStack> recordedInventory=new ArrayList<>();
-    public EchoEntity(EntityType<? extends EchoEntity> type,Level level){super(type,level);setInvulnerable(true);noPhysics=false;}
+    public EchoEntity(EntityType<? extends EchoEntity> type,Level level){super(type,level);setPermanentlyInvulnerable(true);noPhysics=false;}
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){super.defineSynchedData(builder);builder.define(OWNER,"");}
     public void setOwner(UUID id){entityData.set(OWNER,id.toString());}
     public UUID ownerId(){try{return UUID.fromString(entityData.get(OWNER));}catch(IllegalArgumentException ex){return new UUID(0,0);}}

@@ -21,6 +21,7 @@
   "message.pastecho.replay_started": "Your past returns.",
   "message.pastecho.replay_finished": "The echo fades.",
   "message.pastecho.cleared": "Recording cleared.",
+  "message.pastecho.missing_item": "%s is missing: your echo cannot place it.",
   "message.pastecho.cooldown_reset": "Replay cooldown reset.",
   "command.pastecho.help": "Past Echo: /pastecho record | stop | replay | clear | status",
   "command.pastecho.status": "State: %s; recorded ticks: %s",
